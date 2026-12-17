@@ -202,7 +202,7 @@ const $=s=>document.querySelector(s);
 const KEY='letter-lanes-ko-v1',LENS=[5,6,7];
 const LV={1:{n:'하',T:6,hard:false},2:{n:'중',T:5,hard:false},3:{n:'상',T:4,hard:false},4:{n:'최상',T:4,hard:true}};
 const lvOf=g=>g&&LV[g.lv]?g.lv:2,TT=g=>LV[lvOf(g)].T;
-const MSG=['세계 신기록!','대회 신기록!','개인 최고 기록!','좋은 페이스!','결승선 통과!','아슬아슬 결승!'];
+const MSG=['세계 신기록!','대회 신기록!','개인 최고 기록!','좋은 페이스!','성공!','아슬아슬 성공!'];
 const CHO=['ㄱ','ㄱㄱ','ㄴ','ㄷ','ㄷㄷ','ㄹ','ㅁ','ㅂ','ㅂㅂ','ㅅ','ㅅㅅ','ㅇ','ㅈ','ㅈㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const JUNG=['ㅏ','ㅏㅣ','ㅑ','ㅑㅣ','ㅓ','ㅓㅣ','ㅕ','ㅕㅣ','ㅗ','ㅗㅏ','ㅗㅏㅣ','ㅗㅣ','ㅛ','ㅜ','ㅜㅓ','ㅜㅓㅣ','ㅜㅣ','ㅠ','ㅡ','ㅡㅣ','ㅣ'];
 const JONG=['','ㄱ','ㄱㄱ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅅㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -345,7 +345,7 @@ function openStats(v){
   const s=st.stats[L][sLv];
   $('#sT').textContent=L+'칸 기록';
   $('#sLv').innerHTML=[1,2,3,4].map(x=>`<button data-lv="${x}" aria-pressed="${x===sLv}">${LV[x].n}<small>${LV[x].T}번${LV[x].hard?'·하드':''}</small></button>`).join('');
-  $('#res').innerHTML=g.done?`<p>${g.won?esc(MSG[g.guesses.length-1])+' '+g.guesses.length+'번째 레인에서 결승':'아쉽게 완주하지 못했습니다'} · 난이도 ${LV[lvOf(g)].n}</p><div class="ans">${esc(g.word)}<small>${esc([...g.answer].join(' '))}</small></div>`:'';
+  $('#res').innerHTML=g.done?`<p>${g.won?esc(MSG[g.guesses.length-1])+' '+g.guesses.length+'번째 레인에서 성공':'아쉽게 완주하지 못했습니다'} · 난이도 ${LV[lvOf(g)].n}</p><div class="ans">${esc(g.word)}<small>${esc([...g.answer].join(' '))}</small></div>`:'';
   const sm=summary(L,sLv);
   $('#sNums').innerHTML=[[sm.pl,'도전 횟수'],[sm.rate,'성공률 %'],[sm.w?sm.avg.toFixed(1):'-','평균 시도'],[sm.streak,'연속 성공'],[sm.best,'최다 연속']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
   const fails=sm.pl-sm.w,mx2=Math.max(1,...s.dist,fails);
@@ -411,7 +411,7 @@ function statLines(L,lv){
 }
 function myMessage(g){
   const em={g:'🟩',y:'🟨',x:'⬜'},nm=st.me.name;
-  return`${nm?nm+' · ':''}Letter lanes ${N()}칸 · 난이도 ${LV[lvOf(g)].n}\n${st.mode==='daily'?st.daily.date:'연습 레이스'} · ${g.won?g.guesses.length+'번째 레인에서 결승!':'완주 실패'}${g.hard&&lvOf(g)!==4?' (하드 모드)':''}\n\n`+g.guesses.map(w=>score(w,g.answer).map(s=>em[s]).join('')).join('\n')+'\n'+statLines(N(),lvOf(g)).replace(/\n+$/,'');
+  return`${nm?nm+' · ':''}Letter lanes ${N()}칸 · 난이도 ${LV[lvOf(g)].n}\n${st.mode==='daily'?st.daily.date:'연습 레이스'} · ${g.won?g.guesses.length+'번째 레인에서 성공!':'완주 실패'}${g.hard&&lvOf(g)!==4?' (하드 모드)':''}\n\n`+g.guesses.map(w=>score(w,g.answer).map(s=>em[s]).join('')).join('\n')+'\n'+statLines(N(),lvOf(g)).replace(/\n+$/,'');
 }
 function codeMessage(){return`${st.me.name} · Letter lanes 순위 코드\n(게임의 순위 › 순위 업데이트에 붙여 넣으세요)\n${myCode()}`}
 function importText(text){
