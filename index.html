@@ -32,6 +32,8 @@ h1{font:italic 800 clamp(26px,6.5vw,42px)/1.05 "Barlow Condensed",sans-serif;mar
 h1 small{display:block;font:600 13px/1.3 "Noto Sans KR",sans-serif;color:var(--soft);font-style:normal}
 .hb{min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;font-weight:600}
 .hb:hover{background:rgba(255,255,255,.18)}
+.hb2{font-size:12px;line-height:1.15;padding:0 8px}
+@media (max-width:360px){header{gap:5px}h1{font-size:22px}h1 small{font-size:11px}.hb{min-width:38px;padding:0 6px;font-size:13px}.hb2{font-size:11px;padding:0 5px}}
 .bar2{display:flex;gap:6px;max-width:600px;width:100%;margin:2px auto 6px}
 .bar2 button{flex:1;min-height:40px;border-radius:999px;border:2px solid rgba(255,255,255,.25);font-size:14px;font-weight:600;line-height:1.1}
 .bar2 button[aria-pressed=true]{background:var(--line);color:var(--keyink);border-color:var(--line)}
@@ -126,7 +128,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--hit)}
   <button class="hb" id="bHelp" aria-label="게임 방법">?</button>
   <button class="hb" id="bRank">순위</button>
   <button class="hb" id="bStats">기록</button>
-  <button class="hb" id="bSet" aria-label="설정">설정</button>
+  <button class="hb hb2" id="bSet" aria-label="난이도 설정">난이도<br>설정</button>
 </header>
 <div class="bar2" role="group" aria-label="게임 모드">
   <button id="mDaily" aria-pressed="true">오늘의 레이스</button>
@@ -145,7 +147,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--hit)}
   <p>숨겨진 낱말을 자음과 모음으로 풀어 <b>5칸, 6칸, 7칸</b> 중 하나로 맞힙니다. 기회는 난이도에 따라 4~6번이고, 한 번 추측할 때마다 한 레인을 달립니다. 오늘의 레이스는 칸 수마다 하루에 한 문제씩 나옵니다.</p>
   <ul>
     <li>겹모음, 쌍자음, 겹받침은 모두 나눠서 씁니다. ㅐ=ㅏㅣ, ㅔ=ㅓㅣ, ㅒ=ㅑㅣ, ㅖ=ㅕㅣ, ㅘ=ㅗㅏ, ㅢ=ㅡㅣ, ㄲ=ㄱㄱ, ㄺ=ㄹㄱ</li>
-    <li>난이도는 [설정]에서 고릅니다. 하 6번, 중 5번, 상 4번, 최상 4번 + 하드 모드(초록·노란 자모를 다음 추측에 반드시 사용)입니다.</li>
+    <li>난이도는 [난이도 설정]에서 고릅니다. 하 6번, 중 5번, 상 4번, 최상 4번 + 하드 모드(초록·노란 자모를 다음 추측에 반드시 사용)입니다.</li>
     <li>사전에 있는 낱말만 입력할 수 있습니다. 낱말 목록은 국립국어원 「우리말샘」의 두세 글자 명사(일반어)를 바탕으로 만들었고, 지명·인명으로만 실린 낱말은 뺐습니다(CC BY-SA 2.0 KR).</li>
   </ul>
   <div class="ex"><div class="tile">ㅇ</div><div class="tile">ㅡ</div><div class="tile">ㅣ</div><div class="tile">ㅁ</div><div class="tile">ㅣ</div><em>의미 · 5칸</em></div>
@@ -162,7 +164,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--hit)}
   <div id="res"></div>
   <div class="tabs" id="sLv" role="group" aria-label="난이도"></div>
   <div class="sts" id="sNums"></div>
-  <p class="note" style="margin-bottom:4px" id="dT">레인별 결승 비율 (몇 번째 시도에 맞혔나)</p>
+  <p class="note" style="margin-bottom:4px" id="dT">레인별 성공 비율 (몇 번째 시도에 맞혔나)</p>
   <div id="dist"></div>
   <div class="acts" id="sActs"></div>
   <div id="shareBox"></div>
@@ -188,8 +190,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--hit)}
 
 <div class="ov" id="sets" hidden><div class="card" role="dialog" aria-labelledby="eT">
   <button class="x-btn" data-close aria-label="닫기">×</button>
-  <h2 id="eT">설정</h2>
-  <h3 class="sub" style="margin-top:4px">난이도</h3>
+  <h2 id="eT">난이도 설정</h2>
   <div class="tabs" id="lvTabs" role="group" aria-label="난이도"><button data-lv="1">하<small>6번</small></button><button data-lv="2">중<small>5번</small></button><button data-lv="3">상<small>4번</small></button><button data-lv="4">최상<small>4번·하드</small></button></div>
   <p class="note">최상은 하드 모드가 함께 켜집니다. 초록색 자모는 같은 자리에, 노란색 자모는 다음 추측에 반드시 넣어야 합니다. 이미 추측을 시작한 레이스는 끝난 뒤부터 새 난이도가 적용됩니다. 기록은 난이도별로 따로 쌓입니다.</p>
 </div></div>
@@ -406,7 +407,7 @@ function summary(L,lv){const s=st.stats[L][lv],w=s.wins,pl=s.played,sum=s.dist.r
 const bar10=p=>{const k=Math.round(p/10);return'■'.repeat(k)+'□'.repeat(10-k)};
 function statLines(L,lv){
   const sm=summary(L,lv);if(!sm.pl)return'';
-  return`\n도전 횟수 ${sm.pl} · 성공률 ${sm.rate}%\n평균 시도 ${sm.w?sm.avg.toFixed(1):'-'} · 연속 성공 ${sm.streak} (최다 ${sm.best})\n\n레인별 결승 비율\n`+sm.pct.map((p,i)=>`${i+1}레인 ${bar10(p)} ${p}%`).join('\n')+`\n실패  ${bar10(sm.fail)} ${sm.fail}%\n`;
+  return`\n도전 횟수 ${sm.pl} · 성공률 ${sm.rate}%\n평균 시도 ${sm.w?sm.avg.toFixed(1):'-'} · 연속 성공 ${sm.streak} (최다 ${sm.best})\n\n레인별 성공 비율\n`+sm.pct.map((p,i)=>`${i+1}레인 ${bar10(p)} ${p}%`).join('\n')+`\n실패  ${bar10(sm.fail)} ${sm.fail}%\n`;
 }
 function myMessage(g){
   const em={g:'🟩',y:'🟨',x:'⬜'},nm=st.me.name;
