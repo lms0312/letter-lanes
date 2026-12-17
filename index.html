@@ -64,6 +64,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 .k{flex:1;max-width:50px;height:clamp(42px,6.8dvh,54px);border-radius:8px;background:var(--key);color:var(--keyink);font:700 19px/1 "Noto Sans KR",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .k:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 .k.w{max-width:72px;flex:1.5;font:700 12px/1 "Noto Sans KR",sans-serif;white-space:nowrap}
+.k.ent{max-width:none;flex:1;height:clamp(44px,6.4dvh,52px);background:#3d6fe0;color:#fff;font:800 17px/1 "Noto Sans KR",sans-serif;letter-spacing:.2em}
 .k.g{background:var(--hit);color:#fff}.k.y{background:var(--near);color:#2a2000}.k.x{background:var(--miss);color:rgba(255,255,255,.7)}
 .ov{position:fixed;inset:0;background:rgba(5,10,25,.75);display:grid;place-items:center;z-index:9;padding:16px}
 .card{background:var(--panel);border:2px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;max-width:460px;width:100%;max-height:90dvh;overflow:auto;position:relative}
@@ -229,8 +230,8 @@ function build(){
   track.innerHTML=Array.from({length:T},(_,r)=>`<div class="row"><span class="no">${r+1}</span>${'<div class="tile"></div>'.repeat(n)}<span class="wd"></span></div>`).join('');
   rows=[...track.children];
 }
-const KR=['ㅂㅈㄷㄱㅅㅛㅕㅑ','ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','>ㅋㅌㅊㅍㅠㅜㅡ<'];
-$('#kb').innerHTML=KR.map(r=>`<div class="kr">${[...r].map(c=>c==='>'?'<button class="k w" data-k="Enter">입력</button>':c==='<'?'<button class="k w" data-k="Backspace">지우기</button>':`<button class="k" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
+const KR=['ㅂㅈㄷㄱㅅㅛㅕㅑ','ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','ㅋㅌㅊㅍㅠㅜㅡ<','>'];
+$('#kb').innerHTML=KR.map(r=>`<div class="kr">${[...r].map(c=>c==='>'?'<button class="k ent" data-k="Enter">입력</button>':c==='<'?'<button class="k w" data-k="Backspace">지우기</button>':`<button class="k" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
 
 function paintLens(){
   $('#lens').innerHTML=LENS.map(L=>{const g=ready?(st.mode==='daily'?st.daily:st.prac)[L]:null;const tag=!g?'':g.done?(g.won?'완주 '+g.guesses.length+'/5':'실패'):g.guesses.length?'진행 중':'';return`<button data-len="${L}" aria-pressed="${st.len===L}">${L}칸${tag?`<small>${tag}</small>`:''}</button>`}).join('');
@@ -247,7 +248,7 @@ function paint(){
   });
   const best={},p={g:3,y:2,x:1};
   g.guesses.forEach(w=>{const ws=[...w];score(w,g.answer).forEach((s,i)=>{if(!best[ws[i]]||p[s]>p[best[ws[i]]])best[ws[i]]=s})});
-  document.querySelectorAll('.k:not(.w)').forEach(k=>k.className='k'+(best[k.dataset.k]?' '+best[k.dataset.k]:''));
+  document.querySelectorAll('.k:not(.w):not(.ent)').forEach(k=>k.className='k'+(best[k.dataset.k]?' '+best[k.dataset.k]:''));
   $('#mDaily').setAttribute('aria-pressed',st.mode==='daily');$('#mPrac').setAttribute('aria-pressed',st.mode==='prac');
   $('#hard').checked=st.hard;$('#hard').disabled=g.guesses.length>0&&!g.done;
   paintLens();
