@@ -7,4 +7,4 @@
 
 ## 낱말 출처
 
-입력 가능한 낱말 목록은 국립국어원 [우리말샘](https://opendict.korean.go.kr)에서 내려받은 두세 글자 명사(일반어) 중 자모 5~7칸인 낱말로 만들었습니다. 지명·인명·책명으로만 실린 낱말은 뺐습니다. 우리말샘 콘텐츠는 [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/) 조건으로 제공되며, 이 낱말 목록도 같은 조건을 따릅니다.
+입력 가능한 낱말 목록은 국립국어원 [우리말샘](https://opendict.korean.go.kr)에서 내려받은 한~세 글자 명사(일반어) 중 자모 5~9칸인 낱말로 만들었습니다. 지명·인명·책명으로만 실린 낱말은 뺐습니다. 우리말샘 콘텐츠는 [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/) 조건으로 제공되며, 이 낱말 목록도 같은 조건을 따릅니다.
