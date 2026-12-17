@@ -71,6 +71,9 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 .k:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 .k.w{max-width:72px;flex:1.5;font:700 12px/1 "Noto Sans KR",sans-serif;white-space:nowrap}
 .k.ent{max-width:none;flex:1;height:clamp(44px,6.4dvh,52px);background:#3d6fe0;color:#fff;font:800 17px/1 "Noto Sans KR",sans-serif;letter-spacing:.2em}
+.k.hint{flex:0 0 auto;max-width:none;width:clamp(62px,19%,92px);height:clamp(44px,6.4dvh,52px);background:#26365e;color:#ffe08a;border:2px solid rgba(255,224,138,.55);font:800 16px/1 "Noto Sans KR",sans-serif;white-space:nowrap}
+.k.hint.off{opacity:.5}.k.hint.arm{background:var(--near);color:#2a2000;border-color:var(--near);font-size:13px}
+.k.hx{text-decoration:line-through;text-decoration-thickness:2px}
 .k.g{background:var(--hit);color:#fff}.k.y{background:var(--near);color:#2a2000}.k.x{background:var(--miss);color:rgba(255,255,255,.7)}
 .ov{position:fixed;inset:0;background:rgba(5,10,25,.75);display:grid;place-items:center;z-index:9;padding:16px}
 .card{background:var(--panel);border:2px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;max-width:460px;width:100%;max-height:90dvh;overflow:auto;position:relative}
@@ -151,6 +154,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--hit)}
   <ul>
     <li>겹모음, 쌍자음, 겹받침은 모두 나눠서 씁니다. ㅐ=ㅏㅣ, ㅔ=ㅓㅣ, ㅒ=ㅑㅣ, ㅖ=ㅕㅣ, ㅘ=ㅗㅏ, ㅢ=ㅡㅣ, ㄲ=ㄱㄱ, ㄺ=ㄹㄱ</li>
     <li><b>오늘의 도전!</b>: 하루 한 문제, 8칸이나 9칸 낱말을 맞힙니다. 난이도 설정과 상관없이 늘 기회 5번이고 하드 모드도 없습니다.</li>
+    <li><b>💡 힌트</b>: 오늘의 단어 5·6·7칸을 모두 맞힌 날 힌트 1개를 받습니다. 최대 3개까지 모입니다. 문제를 풀다가 자판의 [💡]를 두 번 누르면 정답에 없는 자모 하나가 자판에서 지워집니다. 이미 회색으로 확인된 자모는 다시 지우지 않습니다.</li>
     <li>난이도는 [난이도 설정]에서 고릅니다. 하 6번, 중 5번, 상 4번, 최상 4번 + 하드 모드(초록·노란 자모를 다음 추측에 반드시 사용)입니다.</li>
     <li>사전에 있는 낱말만 입력할 수 있습니다. 낱말 목록은 국립국어원 「우리말샘」의 두세 글자 명사(일반어)를 바탕으로 만들었고, 지명·인명으로만 실린 낱말은 뺐습니다(CC BY-SA 2.0 KR).</li>
   </ul>
@@ -228,7 +232,7 @@ const blankStats=(T=5)=>({played:0,wins:0,streak:0,best:0,dist:Array(T).fill(0)}
 const blankLv=()=>({1:blankStats(6),2:blankStats(5),3:blankStats(4),4:blankStats(4)});
 const newPid=()=>{let s='';for(let i=0;i<12;i++)s+='abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0];return s};
 const TUT='이해';
-let st={v:5,mode:'daily',len:5,daily:{date:''},tut:null,lv:2,stats:{5:blankLv(),6:blankLv(),7:blankLv(),c:blankStats(5)},me:{pid:newPid(),name:''},hist:{},friends:{}};
+let st={v:5,mode:'daily',len:5,daily:{date:''},tut:null,lv:2,stats:{5:blankLv(),6:blankLv(),7:blankLv(),c:blankStats(5)},me:{pid:newPid(),name:''},hist:{},friends:{},hint:{n:0,day:'',got:false}};
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dayNo=()=>{const d=new Date();return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5)};
@@ -255,8 +259,8 @@ function build(){
   track.innerHTML=Array.from({length:T},(_,r)=>`<div class="row"><span class="no">${r+1}</span>${'<div class="tile"></div>'.repeat(n)}<span class="wd"></span></div>`).join('');
   rows=[...track.children];
 }
-const KR=['ㅂㅈㄷㄱㅅㅛㅕㅑ','ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','ㅋㅌㅊㅍㅠㅜㅡ<','>'];
-$('#kb').innerHTML=KR.map(r=>`<div class="kr">${[...r].map(c=>c==='>'?'<button class="k ent" data-k="Enter">입력</button>':c==='<'?'<button class="k w" data-k="Backspace">지우기</button>':`<button class="k" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
+const KR=['ㅂㅈㄷㄱㅅㅛㅕㅑ','ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','ㅋㅌㅊㅍㅠㅜㅡ<','*>'];
+$('#kb').innerHTML=KR.map(r=>`<div class="kr">${[...r].map(c=>c==='*'?'<button class="k hint" id="hintBtn" type="button" aria-label="힌트 쓰기">💡</button>':c==='>'?'<button class="k ent" data-k="Enter">입력</button>':c==='<'?'<button class="k w" data-k="Backspace">지우기</button>':`<button class="k" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
 
 function paintLens(){
   $('#lens').innerHTML=LENS.map(L=>{const g=ready?st.daily[L]:null;const tag=!g?'':g.done?(g.won?'성공 '+g.guesses.length+'/'+TT(g):'실패'):g.guesses.length?'진행 중':'';return`<button data-len="${L}" aria-pressed="${st.len===L}">${L}칸${tag?`<small>${tag}</small>`:''}</button>`}).join('');
@@ -273,7 +277,9 @@ function paint(){
   });
   const best={},p={g:3,y:2,x:1};
   g.guesses.forEach(w=>{const ws=[...w];score(w,g.answer).forEach((s,i)=>{if(!best[ws[i]]||p[s]>p[best[ws[i]]])best[ws[i]]=s})});
-  document.querySelectorAll('.k:not(.w):not(.ent)').forEach(k=>k.className='k'+(best[k.dataset.k]?' '+best[k.dataset.k]:''));
+  const hx=new Set(g.hints||[]);
+  document.querySelectorAll('.k:not(.w):not(.ent):not(.hint)').forEach(k=>k.className='k'+(best[k.dataset.k]?' '+best[k.dataset.k]:hx.has(k.dataset.k)?' x hx':''));
+  paintHint(g);
   const tut=st.mode==='tut',ch=st.mode==='ch';$('#tutBar').hidden=!tut;$('#modes').hidden=tut;$('#lens').hidden=tut||ch;
   $('#mDaily').setAttribute('aria-pressed',st.mode==='daily');$('#mCh').setAttribute('aria-pressed',ch);
   {const c=ready?st.daily.c:null;$('#mCh').innerHTML='오늘의 도전!'+(c?`<small>${[...c.answer].length}칸 · ${c.done?(c.won?'성공 '+c.guesses.length+'/5':'실패'):c.guesses.length?'진행 중':'기회 5번'}</small>`:'')}
@@ -314,13 +320,14 @@ function submit(){
   if(won||last){g.done=true;g.won=won;if(st.mode!=='tut'){const s=st.mode==='ch'?st.stats.c:st.stats[n][lvOf(g)];s.played++;if(won){s.wins++;s.streak++;s.best=Math.max(s.best,s.streak);s.dist[g.guesses.length-1]++}else s.streak=0}}
   save();
   if(g.done&&st.mode!=='tut')recordHist();
+  const gotHint=g.done&&won&&st.mode==='daily'?awardHint():'';
   const tiles=row.querySelectorAll('.tile');busy=true;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,step=reduce?0:200;
   tiles.forEach((t,i)=>{t.style.animationDelay=(i*step)+'ms';if(!reduce)t.classList.add('flip');setTimeout(()=>{t.className='tile'+(reduce?'':' flip')+' '+sc[i]},i*step+(reduce?0:225))});
   setTimeout(()=>{tiles.forEach(t=>{t.classList.remove('flip');t.style.animationDelay=''});busy=false;paint();
     if(won){rows[g.guesses.length-1].classList.add('win');toast(MSG[g.guesses.length-1],1800)}
     else if(last)toast('정답: '+g.word,2400);
-    if(g.done)setTimeout(()=>st.mode==='tut'?openTutDone():openStats(),1500)},step*n+300);
+    if(g.done)setTimeout(()=>{st.mode==='tut'?openTutDone():openStats();if(gotHint)toast(gotHint,3600)},1500)},step*n+300);
 }
 function press(k){
   const g=game();if(!g||busy||g.done)return;
@@ -332,6 +339,22 @@ function press(k){
   g.cur+=add.join('');paint();
 }
 $('#kb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){press(b.dataset.k);b.blur()}});
+/* hints: earned once a day by winning all three daily words (max 3); each removes one jamo key that is not in the answer and not already gray */
+const HKEYS=[...KR.join('')].filter(c=>JAMO.has(c));
+function hintPool(g){const no=new Set([...g.answer,...g.guesses.join(''),...(g.hints||[])]);return HKEYS.filter(c=>!no.has(c))}
+let hintArm=0;
+function paintHint(g){const b=$('#hintBtn'),armed=hintArm&&Date.now()-hintArm<3000;b.hidden=st.mode==='tut';b.textContent=armed?'한 번 더':'💡 '+st.hint.n;
+  b.classList.toggle('arm',!!armed);b.classList.toggle('off',!armed&&(!st.hint.n||g.done||!hintPool(g).length))}
+function awardHint(){const d=st.daily.date;if(!d||st.hint.day===d||!LENS.every(L=>st.daily[L]&&st.daily[L].won))return'';
+  st.hint.day=d;st.hint.got=st.hint.n<3;if(st.hint.got)st.hint.n++;save();
+  return st.hint.got?'💡 오늘의 단어 3개 성공! 힌트 1개를 받았습니다 ('+st.hint.n+'/3)':'오늘의 단어 3개 성공! 힌트는 3개까지만 모을 수 있습니다'}
+$('#hintBtn').addEventListener('click',e=>{e.currentTarget.blur();const g=game();if(!g||busy||st.mode==='tut')return;
+  if(g.done)return toast('끝난 문제에는 힌트를 쓸 수 없습니다');
+  if(!st.hint.n)return toast('힌트가 없습니다. 오늘의 단어 5·6·7칸을 모두 맞히면 1개를 받습니다 (최대 3개)',3000);
+  const pool=hintPool(g);if(!pool.length)return toast('더 지울 자모가 없습니다');
+  if(!hintArm||Date.now()-hintArm>=3000){hintArm=Date.now();paintHint(g);setTimeout(()=>{if(hintArm&&Date.now()-hintArm>=3000){hintArm=0;paintHint(game())}},3050);return toast('한 번 더 누르면 힌트 1개를 씁니다 (남은 힌트 '+st.hint.n+'개)',2800)}
+  hintArm=0;const c=pool[Math.floor(Math.random()*pool.length)];(g.hints=g.hints||[]).push(c);st.hint.n--;save();paint();
+  toast('💡 '+c+' 은(는) 정답에 없습니다 · 남은 힌트 '+st.hint.n+'개',2800)});
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(document.querySelector('.ov:not([hidden])')){if(e.key==='Escape')closeAll();return}
@@ -355,10 +378,13 @@ function resetToday(){
   const d=st.daily.date;
   for(const L of [...LENS,'c']){const g=st.daily[L];if(!g||!g.done)continue;const s=bucket(L,lvOf(g));
     if(s.played>0){s.played--;if(g.won){s.wins=Math.max(0,s.wins-1);const i=g.guesses.length-1;if(s.dist[i]>0)s.dist[i]--;s.streak=Math.max(0,s.streak-1)}}}
+  let back=0;for(const L of [...LENS,'c']){const g=st.daily[L];if(g&&g.hints)back+=g.hints.length}
+  if(st.hint.day===d){if(st.hint.got)back--;st.hint.day='';st.hint.got=false}
+  st.hint.n=Math.max(0,Math.min(3,st.hint.n+back));
   if(d)delete st.hist[d];st.daily={date:''};ensure();st.mode='daily';save();build();paint();toast('테스트용: 오늘 기록을 지웠습니다',2400);
 }
 let tapN=0,tapT=0;
-$('h1').addEventListener('click',()=>{const now=Date.now();tapN=now-tapT<700?tapN+1:1;tapT=now;if(tapN<5)return;tapN=0;if(ready&&!busy&&confirm('테스트용: 오늘 푼 5·6·7칸과 오늘의 도전 기록을 지우고 처음부터 다시 풀까요?'))resetToday()});
+$('h1').addEventListener('click',()=>{const now=Date.now();tapN=now-tapT<700?tapN+1:1;tapT=now;if(tapN<5)return;tapN=0;if(ready&&!busy&&confirm('테스트용: 오늘 푼 5·6·7칸과 오늘의 도전 기록을 지우고 처음부터 다시 풀까요? 오늘 받거나 쓴 힌트도 되돌립니다.'))resetToday()});
 function paintLv(){document.querySelectorAll('#lvTabs [data-lv]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lv===st.lv))}
 $('#lvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b||busy)return;const v=+b.dataset.lv;st.lv=v;let held=0;
   for(const L of LENS){const g=st.daily[L];if(!g||!g.answer||g.done)continue;if(g.guesses.length)held++;else{g.lv=v;g.hard=LV[v].hard}}
@@ -404,6 +430,7 @@ function start(data){
   if(!st.stats.c)st.stats.c=blankStats(5);
   if(!LV[st.lv])st.lv=2;delete st.hard;delete st.prac;
   if(st.mode!=='daily'&&st.mode!=='ch'&&!(st.mode==='tut'&&st.tut&&st.tut.answer))st.mode='daily';
+  if(!st.hint||typeof st.hint.n!=='number')st.hint={n:0,day:'',got:false};
   if(!st.me||!st.me.pid)st.me={pid:newPid(),name:''};st.hist=st.hist||{};st.friends=st.friends||{};
   for(const id in st.friends){const f=st.friends[id],d={};for(const k in f.d||{})d[k]=normDay(f.d[k]);f.d=d}
   window.claude?.hot?.snapshot?.(()=>({st}));
