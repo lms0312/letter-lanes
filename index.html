@@ -90,6 +90,12 @@ main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;
 .bar{display:grid;grid-template-columns:40px 1fr;white-space:nowrap;gap:8px;align-items:center;margin:5px 0;font:800 16px "Barlow Condensed",sans-serif}
 .bar i{display:block;background:var(--miss);border-radius:4px;padding:2px 8px;text-align:right;font-style:normal;min-width:64px;white-space:nowrap}
 .bar i.me{background:var(--hit);color:#fff}
+.sec{margin:10px 0 0;padding:10px 12px 8px;border-radius:12px;background:rgba(255,255,255,.05)}
+.sec.cur{box-shadow:inset 0 0 0 2px rgba(232,238,251,.35)}
+.sec h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h3 small{font-size:12px;color:var(--soft);font-weight:600;text-align:right}
+.sts.sm{margin:4px 0 8px}.sts.sm b{font-size:24px}.sts.sm span{font-size:11px}
+.sec .bar{margin:3px 0;font-size:14px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .btn{flex:1;min-height:46px;border-radius:12px;background:var(--near);color:#2a2000;font-weight:800;padding:0 14px}
 .btn.s{background:rgba(255,255,255,.12);color:var(--ink)}
@@ -182,6 +188,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--hit)}
   <div class="sts" id="sNums"></div>
   <p class="note" style="margin-bottom:4px" id="dT">레인별 성공 비율 (몇 번째 시도에 맞혔나)</p>
   <div id="dist"></div>
+  <div id="sAll"></div>
   <div class="acts" id="sActs"></div>
   <div id="shareBox"></div>
 </div></div>
@@ -391,10 +398,22 @@ $('#lvTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');
   save();if(ready){build();paint()}else paintLv();toast('난이도 '+LV[v].n+' · '+LV[v].T+'번 기회'+(LV[v].hard?' · 하드 모드':'')+(held?' (진행 중인 게임은 끝난 뒤 적용)':''),2600)});
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sLv=2;
+function statSection(L,lv,isCur){
+  const g=st.daily[L],s=bucket(L,lv),sm=summary(L,lv),fails=sm.pl-sm.w,mx=Math.max(1,...s.dist,fails),mine=g&&g.done&&lvOf(g)===lv;
+  const tag=!g||!g.answer?'':g.done?(g.won?'오늘 성공 '+g.guesses.length+'/'+TT(g):'오늘 실패')+' · '+LV[lvOf(g)].n:g.guesses.length?'오늘 진행 중':'오늘 아직 안 함';
+  const nums=[[sm.pl,'도전 횟수'],[sm.rate,'성공률 %'],[sm.w?sm.avg.toFixed(1):'-','평균 시도'],[sm.streak,'연속 성공'],[sm.best,'최다 연속']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+  const bars=s.dist.map((n,i)=>`<div class="bar"><span>${i+1}</span><i class="${mine&&g.won&&g.guesses.length===i+1?'me':''}" style="width:${Math.max(14,n/mx*100)}%">${n} · ${sm.pct[i]}%</i></div>`).join('')+`<div class="bar"><span>실패</span><i class="${mine&&!g.won?'me':''}" style="width:${Math.max(14,fails/mx*100)}%">${fails} · ${sm.fail}%</i></div>`;
+  return`<section class="sec${isCur?' cur':''}"><h3>${L}칸<small>${tag}</small></h3><div class="sts sm">${nums}</div>${bars}</section>`;
+}
 function openStats(v){
   const ch=st.mode==='ch',L=ch?'c':st.len,g=st.daily[L];if(!g)return;const first=!v;sLv=ch?2:(v||lvOf(g));const cur=ch||sLv===lvOf(g);
   const s=bucket(L,sLv);
-  $('#sT').textContent=ch?'오늘의 도전 기록':L+'칸 기록';$('#sLv').hidden=ch;
+  $('#sT').textContent=ch?'오늘의 도전 기록':'오늘의 단어 기록';$('#sLv').hidden=ch;
+  /* daily: buttons sit under the result and all three lengths are listed; challenge keeps its original single layout */
+  const card=$('#stats .card');if(ch){card.appendChild($('#sActs'));card.appendChild($('#shareBox'))}else{card.insertBefore($('#sActs'),$('#sLv'));card.insertBefore($('#shareBox'),$('#sLv'))}
+  $('#sNums').hidden=!ch;$('#dist').hidden=!ch;$('#sAll').hidden=ch;
+  $('#dT').textContent=ch?'레인별 성공 비율 (몇 번째 시도에 맞혔나)':'막대: 레인별 성공 비율 (몇 번째 시도에 맞혔나)';
+  if(!ch)$('#sAll').innerHTML=LENS.map(x=>statSection(x,sLv,x===L)).join('');
   $('#sLv').innerHTML=[1,2,3,4].map(x=>`<button data-lv="${x}" aria-pressed="${x===sLv}">${LV[x].n}<small>${LV[x].T}번${LV[x].hard?'·하드':''}</small></button>`).join('');
   $('#res').innerHTML=g.done?`<p>${g.won?esc(MSG[g.guesses.length-1])+' '+g.guesses.length+'번째 레인에서 성공':'실패'} · ${ch?[...g.answer].length+'칸 · 기회 5번':'난이도 '+LV[lvOf(g)].n}</p><div class="ans">${esc(g.word)}<small>${esc([...g.answer].join(' '))}</small></div>`:'';
   const sm=summary(L,sLv);
